@@ -57,6 +57,7 @@ pub mod vfetch;
 pub mod vfs;
 pub mod vfs_async;
 pub mod vgpu;
+pub mod vhyperv_mcp;
 pub mod vinput;
 #[doc(hidden)]
 pub mod vio;

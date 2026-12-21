@@ -2504,4 +2504,16 @@ unsafe extern "C" {
     ) -> i32;
     pub fn trueos_cabi_uart1_shell_write(data_ptr: *const u8, data_len: usize) -> usize;
     pub fn trueos_cabi_qjs_mouse_pop(out: *mut TrueosMouseState) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_start_app(
+        app_id_ptr: *const u8,
+        app_id_len: usize,
+        dock_corner: u8,
+        out_handle: *mut u64,
+    ) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_stop_app(handle: u64) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_pause_app(handle: u64) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_resume_app(handle: u64) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_kill_app(handle: u64) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_refresh_apps() -> u64;
+    pub fn trueos_cabi_hyperv_mcp_probe() -> i32;
 }
