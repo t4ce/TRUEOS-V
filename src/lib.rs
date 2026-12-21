@@ -41,9 +41,11 @@ pub mod env;
 pub mod ffi;
 #[doc(hidden)]
 pub mod legacy_fs_abi;
+pub mod os_assets;
 pub mod qjs_abi;
 pub mod spirit_agents;
 pub mod sync;
+pub mod terminal_style;
 pub mod varchive;
 pub mod vaudio;
 pub mod vbios;
@@ -59,6 +61,8 @@ pub mod vinput;
 #[doc(hidden)]
 pub mod vio;
 pub mod vkey;
+pub mod vlifecycle;
+pub mod vlog;
 pub mod vmail;
 pub mod vmedia;
 pub mod vnet;
@@ -72,6 +76,8 @@ pub mod vshell;
 pub mod vsys;
 pub mod vsystem_services;
 pub mod vthermal;
+#[cfg(feature = "tracing")]
+pub mod vtrace;
 pub mod vusb;
 /// WC3-private 32-bit execution transport. Remains unavailable to unrelated
 /// Blueprints until a second real consumer justifies promotion.

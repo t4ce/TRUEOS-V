@@ -10,9 +10,11 @@ infer = { git = "https://github.com/t4ce/infer.git", rev = "edd2a6401bfd38d71e3d
 spin = "0.10"
 serde = { version = "=1.0.228", default-features = false, features = ["alloc", "derive"] }
 serde_json = { version = "=1.0.150", default-features = false, features = ["alloc"] }
+tracing = { version = "=0.1.44", default-features = false, optional = true }
 
 [features]
 default = []
+tracing = ["dep:tracing"]
 wc3-x86 = []
 native-c-alloc = []
 native-c-clock = []
