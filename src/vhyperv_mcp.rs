@@ -43,6 +43,30 @@ pub fn start_app(app_id: &str, dock_corner: DockCorner) -> Result<AppHandle, i32
     }
 }
 
+/// Launch an app via the kernel `HyperVMCP` authority, bound directly to the
+/// Shell3 UI4 `target_window` returned by `vshell::spawn_window`.
+pub fn start_app_in_window(
+    app_id: &str,
+    dock_corner: DockCorner,
+    target_window: u32,
+) -> Result<AppHandle, i32> {
+    let mut handle = 0u64;
+    let rc = unsafe {
+        bp_abi::trueos_cabi_hyperv_mcp_start_app_in_window(
+            app_id.as_ptr(),
+            app_id.len(),
+            dock_corner as u8,
+            target_window,
+            &mut handle,
+        )
+    };
+    if rc == 0 {
+        Ok(AppHandle(handle))
+    } else {
+        Err(rc)
+    }
+}
+
 /// Gracefully stop a running app handle and release its slot.
 pub fn stop_app(handle: AppHandle) -> Result<(), i32> {
     let rc = unsafe { bp_abi::trueos_cabi_hyperv_mcp_stop_app(handle.0) };

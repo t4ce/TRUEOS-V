@@ -2510,6 +2510,13 @@ unsafe extern "C" {
         dock_corner: u8,
         out_handle: *mut u64,
     ) -> i32;
+    pub fn trueos_cabi_hyperv_mcp_start_app_in_window(
+        app_id_ptr: *const u8,
+        app_id_len: usize,
+        dock_corner: u8,
+        target_window: u32,
+        out_handle: *mut u64,
+    ) -> i32;
     pub fn trueos_cabi_hyperv_mcp_stop_app(handle: u64) -> i32;
     pub fn trueos_cabi_hyperv_mcp_pause_app(handle: u64) -> i32;
     pub fn trueos_cabi_hyperv_mcp_resume_app(handle: u64) -> i32;

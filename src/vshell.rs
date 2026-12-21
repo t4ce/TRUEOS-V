@@ -678,3 +678,11 @@ pub fn close_window(window: u32) -> Result<(), i32> {
     let rc = unsafe { vcabi::trueos_cabi_shell3_window_v1(window as i32, 1, 0, 0) };
     if rc == 0 { Ok(()) } else { Err(rc as i32) }
 }
+
+/// Dock a Shell3 window returned by `spawn_window` into screen quadrant 1..=4
+/// (1 = TopLeft, 2 = TopRight, 3 = BottomLeft, 4 = BottomRight).
+pub fn dock_window_quadrant(window: u32, quadrant: u8) -> Result<(), i32> {
+    if window == 0 || !(1..=4).contains(&quadrant) { return Err(-1); }
+    let rc = unsafe { vcabi::trueos_cabi_shell3_window_v1(window as i32, 2, 0, u32::from(quadrant)) };
+    if rc == 0 { Ok(()) } else { Err(rc as i32) }
+}
