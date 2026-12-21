@@ -36,7 +36,6 @@ pub mod vled {
 
 pub mod borrow;
 pub mod bp_abi;
-pub mod calculator_base;
 pub mod child_hull;
 pub mod env;
 pub mod ffi;
@@ -60,6 +59,7 @@ pub mod vhttp_srv;
 pub mod vinput;
 #[doc(hidden)]
 pub mod vio;
+pub mod vkey;
 pub mod vmail;
 pub mod vmedia;
 pub mod vnet;
@@ -68,6 +68,7 @@ pub mod vpci;
 pub mod vprint2d;
 pub mod vprinter;
 pub mod vrapl;
+pub mod vselection;
 pub mod vshell;
 pub mod vsys;
 pub mod vsystem_services;

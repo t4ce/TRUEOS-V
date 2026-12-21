@@ -913,7 +913,7 @@ pub async fn rename(source: &[u8], destination: &[u8]) -> Result<(), i32> {
     Ok(())
 }
 
-pub use trueos_fs::selection::{DEFAULT_DEPTH as DEFAULT_SELECTION_DEPTH, FileSelection};
+pub use crate::vselection::{DEFAULT_DEPTH as DEFAULT_SELECTION_DEPTH, FileSelection};
 
 /// Select registered content types below a folder or mounted-root selector.
 /// Depth zero visits only that folder; eight permits eight nested folders.
@@ -926,7 +926,7 @@ pub async fn select_files(
     content_type: ContentTypeId,
     max_depth: u8,
 ) -> Result<FileSelection, i32> {
-    if !trueos_fs::selection::valid_query(content_type, max_depth) {
+    if !crate::vselection::valid_query(content_type, max_depth) {
         return Err(ERR_BAD_PARAM);
     }
     let mut operation = Operation::from_start(unsafe {
@@ -963,5 +963,5 @@ pub async fn select_files(
         offset += got as usize;
     }
     operation.discard();
-    trueos_fs::selection::decode(&bytes).ok_or(ERR_IO)
+    crate::vselection::decode(&bytes).ok_or(ERR_IO)
 }

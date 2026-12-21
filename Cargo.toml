@@ -6,13 +6,10 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 hashbrown = { version = "0.17", default-features = false, features = ["default-hasher", "serde"] }
-infer = { path = "../TRUEOS/vendor/infer", default-features = false }
+infer = { git = "https://github.com/t4ce/infer.git", rev = "edd2a6401bfd38d71e3d0c90ec9cdfbaba609338", default-features = false }
 spin = "0.10"
 serde = { version = "=1.0.228", default-features = false, features = ["alloc", "derive"] }
 serde_json = { version = "=1.0.150", default-features = false, features = ["alloc"] }
-trueos-math = { path = "../TRUEOS/crates/trueos-math", default-features = false }
-trueos-fs = { path = "../TRUEOS/crates/trueos-fs" }
-trueos-crypto = { path = "../TRUEOS/crates/trueos-crypto" }
 
 [features]
 default = []

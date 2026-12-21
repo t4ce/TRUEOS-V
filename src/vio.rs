@@ -25,7 +25,7 @@ pub mod kfs {
         pub name: String,
         pub kind: FsEntryKind,
         pub depth: usize,
-        pub record_key: trueos_fs::RecordKey,
+        pub record_key: crate::vkey::RecordKey,
     }
 
     #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,22 +90,22 @@ pub mod kfs {
         Some(out)
     }
 
-    fn record_key_from_wire(key: Option<FsRecordKeyWire>) -> Result<trueos_fs::RecordKey, i32> {
+    fn record_key_from_wire(key: Option<FsRecordKeyWire>) -> Result<crate::vkey::RecordKey, i32> {
         let Some(key) = key else {
             // Version-1 listings predate record-key metadata.
-            return Ok(trueos_fs::RecordKey::Ffa);
+            return Ok(crate::vkey::RecordKey::Ffa);
         };
         match key.kind.as_str() {
-            "ffa" => Ok(trueos_fs::RecordKey::Ffa),
+            "ffa" => Ok(crate::vkey::RecordKey::Ffa),
             "key" => {
-                let provider = trueos_crypto::ProviderId::new(
+                let provider = crate::vkey::ProviderId::new(
                     decode_hex::<16>(key.provider.as_str()).ok_or(-1)?,
                 )
                 .ok_or(-1)?;
                 let handle =
-                    trueos_crypto::KeyHandle::new(decode_hex::<32>(key.handle.as_str()).ok_or(-1)?)
+                    crate::vkey::KeyHandle::new(decode_hex::<32>(key.handle.as_str()).ok_or(-1)?)
                         .ok_or(-1)?;
-                Ok(trueos_fs::RecordKey::Key(trueos_crypto::KeyRef::new(provider, handle)))
+                Ok(crate::vkey::RecordKey::Key(crate::vkey::KeyRef::new(provider, handle)))
             }
             _ => Err(-1),
         }
@@ -271,7 +271,7 @@ pub mod kfs {
                 r#"{"version":1,"root":"/","max_entries":1,"truncated":false,"entries":[{"id":8,"path":"one","name":"one","kind":"file","depth":0}]}"#,
             )
             .unwrap();
-            assert_eq!(snapshot.entries[0].record_key, trueos_fs::RecordKey::Ffa);
+            assert_eq!(snapshot.entries[0].record_key, crate::vkey::RecordKey::Ffa);
         }
 
         #[test]
@@ -280,9 +280,9 @@ pub mod kfs {
                 r#"{"version":2,"root":"/","max_entries":1,"truncated":false,"entries":[{"id":8,"path":"one","name":"one","kind":"file","depth":0,"key":{"kind":"key","provider":"11111111111111111111111111111111","handle":"abababababababababababababababababababababababababababababababab"}}]}"#,
             )
             .unwrap();
-            let expected = trueos_fs::RecordKey::Key(trueos_crypto::KeyRef::new(
-                trueos_crypto::ProviderId::new([0x11; 16]).unwrap(),
-                trueos_crypto::KeyHandle::new([0xab; 32]).unwrap(),
+            let expected = crate::vkey::RecordKey::Key(crate::vkey::KeyRef::new(
+                crate::vkey::ProviderId::new([0x11; 16]).unwrap(),
+                crate::vkey::KeyHandle::new([0xab; 32]).unwrap(),
             ));
             assert_eq!(snapshot.entries[0].record_key, expected);
         }
