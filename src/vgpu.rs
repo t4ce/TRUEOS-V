@@ -1752,6 +1752,51 @@ impl Device {
         Ok(point)
     }
 
+    /// Submit one owner-scoped O1UI5 shingle frame. The source slab and frame
+    /// state remain in the owner's vGPU buffer; only this bounded descriptor
+    /// and a returned timeline point cross the grant boundary.
+    pub fn submit_ui4_shingle_floor_v1(
+        self,
+        queue: Queue,
+        surface: Ui4Surface,
+        slab_buffer: Buffer,
+        submit: &o1ui5::ShingleFloorSubmitV1,
+    ) -> Result<TimelinePoint, i32> {
+        submit
+            .validate(o1ui5::SHINGLE_WGSL_FNV1A64)
+            .map_err(|_| ERR_UNSUPPORTED)?;
+        if queue.device != self || surface.device != self {
+            return Err(ERR_BAD_HANDLE);
+        }
+        let mut surface = surface;
+        let request = ShingleFloorSubmitRequestV1 {
+            surface: surface.surface.0,
+            slab_buffer: slab_buffer.0,
+            shader_package_digest: submit.shader_package_digest,
+            slab_generation: submit.slab_generation,
+            reserved: submit.reserved,
+            slab_byte_offset: submit.slab_byte_offset,
+            slab_byte_length: submit.slab_byte_length,
+            active_count: submit.active_count,
+            capacity: submit.capacity,
+            view_proj: submit.push.view_proj,
+            viewport: submit.push.viewport,
+            time_sec: submit.push.time_sec,
+            push_shingle_count: submit.push.shingle_count,
+        };
+        let mut point = TimelinePoint::default();
+        rc_result(unsafe {
+            vcabi::trueos_cabi_vgpu_ui4_shingle_floor_submit_v1(
+                self.0,
+                queue.handle,
+                &request,
+                &mut point,
+            )
+        })?;
+        surface.live = false;
+        Ok(point)
+    }
+
     pub fn submit_ui4_prepared_raster_batch_v1(
         self,
         queue: Queue,
@@ -1982,6 +2027,27 @@ impl Buffer {
         self.0
     }
 }
+
+/// Wire request used by the public shingle-floor vGPU grant.
+#[derive(Copy, Clone, Debug)]
+#[repr(C)]
+pub struct ShingleFloorSubmitRequestV1 {
+    pub surface: u64,
+    pub slab_buffer: u64,
+    pub shader_package_digest: u64,
+    pub slab_generation: u8,
+    pub reserved: [u8; 7],
+    pub slab_byte_offset: u64,
+    pub slab_byte_length: u64,
+    pub active_count: u32,
+    pub capacity: u32,
+    pub view_proj: [[f32; 4]; 4],
+    pub viewport: [f32; 2],
+    pub time_sec: f32,
+    pub push_shingle_count: u32,
+}
+
+const _: () = assert!(core::mem::size_of::<ShingleFloorSubmitRequestV1>() == 136);
 
 #[derive(Debug)]
 pub struct Ui4Surface {

@@ -6,6 +6,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 hashbrown = { version = "0.17", default-features = false, features = ["default-hasher", "serde"] }
+o1ui5 = { path = "../TRUEOS/crates/o1ui5" }
 infer = { git = "https://github.com/t4ce/infer.git", rev = "edd2a6401bfd38d71e3d0c90ec9cdfbaba609338", default-features = false }
 spin = "0.10"
 serde = { version = "=1.0.228", default-features = false, features = ["alloc", "derive"] }
