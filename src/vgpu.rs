@@ -1797,6 +1797,66 @@ impl Device {
         Ok(point)
     }
 
+    /// Submit one owner-scoped O1UI5 V2 shingle frame with an optional linear
+    /// RGBA8 page atlas. The source slab, frame state, and atlas bytes remain
+    /// in the owner's vGPU buffers.
+    pub fn submit_ui4_shingle_floor_v2(
+        self,
+        queue: Queue,
+        surface: Ui4Surface,
+        slab_buffer: Buffer,
+        atlas_buffer: Option<Buffer>,
+        submit: &o1ui5::ShingleFloorSubmitV2,
+    ) -> Result<TimelinePoint, i32> {
+        submit
+            .validate(o1ui5::SHINGLE_V2_WGSL_FNV1A64)
+            .map_err(|_| ERR_UNSUPPORTED)?;
+        if queue.device != self || surface.device != self {
+            return Err(ERR_BAD_HANDLE);
+        }
+        let has_atlas = submit.push.atlas_page_count != 0;
+        if !has_atlas && atlas_buffer.is_some() {
+            return Err(ERR_UNSUPPORTED);
+        }
+        if has_atlas && atlas_buffer.is_none() {
+            return Err(ERR_UNSUPPORTED);
+        }
+        let mut surface = surface;
+        let request = ShingleFloorSubmitRequestV2 {
+            surface: surface.surface.0,
+            slab_buffer: slab_buffer.0,
+            atlas_buffer: atlas_buffer.map_or(0, |buffer| buffer.0),
+            shader_package_digest: submit.shader_package_digest,
+            slab_generation: submit.slab_generation,
+            reserved: submit.reserved,
+            slab_byte_offset: submit.slab_byte_offset,
+            slab_byte_length: submit.slab_byte_length,
+            active_count: submit.active_count,
+            capacity: submit.capacity,
+            atlas_byte_offset: submit.atlas_byte_offset,
+            atlas_byte_length: submit.atlas_byte_length,
+            view_proj: submit.push.view_proj,
+            viewport: submit.push.viewport,
+            time_sec: submit.push.time_sec,
+            push_shingle_count: submit.push.shingle_count,
+            atlas_page_width: submit.push.atlas_page_width,
+            atlas_page_height: submit.push.atlas_page_height,
+            atlas_page_count: submit.push.atlas_page_count,
+            atlas_flags: submit.push.atlas_flags,
+        };
+        let mut point = TimelinePoint::default();
+        rc_result(unsafe {
+            vcabi::trueos_cabi_vgpu_ui4_shingle_floor_submit_v2(
+                self.0,
+                queue.handle,
+                &request,
+                &mut point,
+            )
+        })?;
+        surface.live = false;
+        Ok(point)
+    }
+
     pub fn submit_ui4_prepared_raster_batch_v1(
         self,
         queue: Queue,
@@ -2048,6 +2108,35 @@ pub struct ShingleFloorSubmitRequestV1 {
 }
 
 const _: () = assert!(core::mem::size_of::<ShingleFloorSubmitRequestV1>() == 136);
+
+/// Wire request used by the public V2 shingle-floor vGPU grant with an
+/// optional linear RGBA8 page atlas.
+#[derive(Copy, Clone, Debug)]
+#[repr(C)]
+pub struct ShingleFloorSubmitRequestV2 {
+    pub surface: u64,
+    pub slab_buffer: u64,
+    pub atlas_buffer: u64,
+    pub shader_package_digest: u64,
+    pub slab_generation: u8,
+    pub reserved: [u8; 7],
+    pub slab_byte_offset: u64,
+    pub slab_byte_length: u64,
+    pub active_count: u32,
+    pub capacity: u32,
+    pub atlas_byte_offset: u64,
+    pub atlas_byte_length: u64,
+    pub view_proj: [[f32; 4]; 4],
+    pub viewport: [f32; 2],
+    pub time_sec: f32,
+    pub push_shingle_count: u32,
+    pub atlas_page_width: u32,
+    pub atlas_page_height: u32,
+    pub atlas_page_count: u32,
+    pub atlas_flags: u32,
+}
+
+const _: () = assert!(core::mem::size_of::<ShingleFloorSubmitRequestV2>() == 176);
 
 #[derive(Debug)]
 pub struct Ui4Surface {
