@@ -1651,12 +1651,6 @@ unsafe extern "C" {
         batch: *const crate::vgpu::IndexedDrawBatchV2,
         out_point: *mut crate::vgpu::TimelinePoint,
     ) -> i32;
-    pub fn trueos_cabi_vgpu_ui4_shingle_floor_submit_v1(
-        device: u64,
-        queue: u64,
-        request: *const crate::vgpu::ShingleFloorSubmitRequestV1,
-        out_point: *mut crate::vgpu::TimelinePoint,
-    ) -> i32;
     pub fn trueos_cabi_vgpu_ui4_shingle_floor_submit_v2(
         device: u64,
         queue: u64,
