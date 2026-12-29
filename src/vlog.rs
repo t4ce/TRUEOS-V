@@ -13,22 +13,15 @@ pub mod level {
 }
 
 #[inline]
+/// Emit a structured record in the kernel Apps matrix under `blueprint`.
+/// Programs that own a terminal explicitly use `vsys::write_stream` instead.
 pub fn log(level: u8, message: impl IntoLogMessage) {
-    message.emit_log(level);
+    message.emit_log_record(level, "blueprint");
 }
 
 #[inline]
 pub fn log_record(level: u8, target: &str, message: impl IntoLogMessage) -> i32 {
     message.emit_log_record(level, target)
-}
-
-#[inline]
-fn emit_str(level: u8, line: &str) {
-    let stream = if level <= level::ERROR { 2 } else { 1 };
-    crate::vsys::write_stream(stream, line.as_bytes());
-    if line.as_bytes().last().copied() != Some(b'\n') {
-        crate::vsys::write_stream(stream, b"\n");
-    }
 }
 
 pub trait IntoLogMessage {
@@ -40,7 +33,9 @@ pub trait IntoLogMessage {
     where
         Self: Sized,
     {
-        self.with_log_message(|line| emit_str(level, line));
+        self.with_log_message(|line| {
+            let _ = crate::vsys::log_record(u32::from(level), "blueprint", line);
+        });
     }
 
     #[doc(hidden)]
@@ -61,7 +56,7 @@ impl IntoLogMessage for &str {
 
     #[inline]
     fn emit_log(self, level: u8) {
-        emit_str(level, self);
+        let _ = crate::vsys::log_record(u32::from(level), "blueprint", self);
     }
 
     #[inline]
