@@ -2528,5 +2528,9 @@ unsafe extern "C" {
     pub fn trueos_cabi_hyperv_mcp_resume_app(handle: u64) -> i32;
     pub fn trueos_cabi_hyperv_mcp_kill_app(handle: u64) -> i32;
     pub fn trueos_cabi_hyperv_mcp_refresh_apps() -> u64;
+    pub fn trueos_cabi_hyperv_mcp_publish_online_apps_v1(
+        apps_ptr: *const u8,
+        apps_len: usize,
+    ) -> i32;
     pub fn trueos_cabi_hyperv_mcp_probe() -> i32;
 }

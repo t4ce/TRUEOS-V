@@ -96,6 +96,17 @@ pub fn refresh_apps() -> Result<u64, i32> {
     Ok(unsafe { bp_abi::trueos_cabi_hyperv_mcp_refresh_apps() })
 }
 
+/// Publish the complete online catalogue fetched by the App Store buildin.
+///
+/// The payload is newline-separated archive basenames. The kernel validates and caches the
+/// names for `list_apps`; it does not perform network I/O on behalf of the caller.
+pub fn publish_online_apps(payload: &[u8]) -> Result<u64, i32> {
+    let rc = unsafe {
+        bp_abi::trueos_cabi_hyperv_mcp_publish_online_apps_v1(payload.as_ptr(), payload.len())
+    };
+    if rc >= 0 { Ok(rc as u64) } else { Err(rc) }
+}
+
 /// Query peer readiness from `HyperVMCP`.
 pub fn probe() -> Result<bool, i32> {
     Ok(unsafe { bp_abi::trueos_cabi_hyperv_mcp_probe() } != 0)
