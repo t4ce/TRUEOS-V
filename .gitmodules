@@ -1,0 +1,3 @@
+[submodule "vendor/infer"]
+	path = vendor/infer
+	url = https://github.com/t4ce/infer.git
