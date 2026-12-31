@@ -9,12 +9,14 @@ pub mod wire;
 pub const NET_PENDING: i32 = -116;
 pub const MAX_FRAME_BYTES: usize = 32 * 1024;
 pub const MAX_BODY_READ_BYTES: usize = 32 * 1024;
+pub const MAX_REQUEST_BODY_BYTES: usize = 1024 * 1024;
 pub const MAX_HEADERS: usize = 128;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Method {
     Get,
     Head,
+    Post,
 }
 
 /// Zero disables a phase timeout. There is no total request deadline.
@@ -37,6 +39,9 @@ pub struct RequestOwned {
     /// Canonical HTTP(S) transport URL, without userinfo or fragment.
     pub url: String,
     pub headers: Vec<Header>,
+    /// The complete request body is uploaded separately in bounded `write_body`
+    /// chunks before the transport starts its exchange.
+    pub body_len: u32,
     pub timeouts: Timeouts,
 }
 
@@ -68,6 +73,8 @@ pub enum BodyRead {
 #[derive(Debug)]
 pub struct Request {
     id: u32,
+    body_len: usize,
+    body_written: usize,
 }
 impl Request {
     pub fn start(request: &RequestOwned) -> Result<Self, i32> {
@@ -77,7 +84,35 @@ impl Request {
         if id <= 0 {
             return Err(if id == 0 { -4 } else { id });
         }
-        Ok(Self { id: id as u32 })
+        Ok(Self {
+            id: id as u32,
+            body_len: request.body_len as usize,
+            body_written: 0,
+        })
+    }
+    /// Upload the request body in bounded native calls. The exact declared
+    /// length must be written before the exchange can begin.
+    pub fn write_body(&mut self, body: &[u8]) -> Result<(), i32> {
+        if self.id == 0
+            || body.len() != self.body_len.saturating_sub(self.body_written)
+            || self.body_len > MAX_REQUEST_BODY_BYTES
+        {
+            return Err(-4);
+        }
+        for chunk in body.chunks(MAX_BODY_READ_BYTES) {
+            let status = unsafe {
+                vcabi::trueos_cabi_net_http_request_body_v1(
+                    self.id,
+                    chunk.as_ptr(),
+                    chunk.len(),
+                )
+            };
+            if status != 0 {
+                return Err(status);
+            }
+            self.body_written += chunk.len();
+        }
+        (self.body_written == self.body_len).then_some(()).ok_or(-4)
     }
     pub fn try_head(&mut self) -> Result<Option<ResponseHead>, i32> {
         let len = unsafe {

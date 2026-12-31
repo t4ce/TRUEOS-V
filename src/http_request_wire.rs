@@ -1,5 +1,8 @@
 //! Bounded little-endian wire records shared by the SDK and kernel.
-use super::{Header, MAX_FRAME_BYTES, MAX_HEADERS, Method, RequestOwned, ResponseHead, Timeouts};
+use super::{
+    Header, MAX_FRAME_BYTES, MAX_HEADERS, MAX_REQUEST_BODY_BYTES, Method, RequestOwned,
+    ResponseHead, Timeouts,
+};
 use alloc::{string::String, vec::Vec};
 const BAD: i32 = -4;
 const LARGE: i32 = -7;
@@ -69,16 +72,30 @@ fn append_headers(out: &mut Vec<u8>, headers: &[Header]) {
     }
 }
 pub fn encode_request(request: &RequestOwned) -> Result<Vec<u8>, i32> {
-    let len = encoded_len(24, &request.url, &request.headers)?;
+    let post = request.method == Method::Post;
+    if post {
+        if request.body_len == 0
+            || request.body_len as usize > MAX_REQUEST_BODY_BYTES
+        {
+            return Err(BAD);
+        }
+    } else if request.body_len != 0 {
+        return Err(BAD);
+    }
+    let len = encoded_len(if post { 28 } else { 24 }, &request.url, &request.headers)?;
     let mut out = buffer(len)?;
-    out.extend_from_slice(b"THQ1");
+    out.extend_from_slice(if post { b"THQ2" } else { b"THQ1" });
     out.push(match request.method {
         Method::Get => 1,
         Method::Head => 2,
+        Method::Post => 3,
     });
     out.push(0);
     out.extend_from_slice(&(request.headers.len() as u16).to_le_bytes());
     out.extend_from_slice(&(request.url.len() as u32).to_le_bytes());
+    if post {
+        out.extend_from_slice(&request.body_len.to_le_bytes());
+    }
     for timeout in [
         request.timeouts.connect_ms,
         request.timeouts.tls_ms,
@@ -164,10 +181,16 @@ fn cursor<'a>(bytes: &'a [u8], magic: &[u8; 4], min: usize) -> Result<Cursor<'a>
     Ok(Cursor { rest: &bytes[4..] })
 }
 pub fn decode_request(bytes: &[u8]) -> Result<RequestOwned, i32> {
-    let mut c = cursor(bytes, b"THQ1", 24)?;
+    let (magic, v2) = match bytes.get(..4).ok_or(BAD)? {
+        b"THQ1" => (b"THQ1", false),
+        b"THQ2" => (b"THQ2", true),
+        _ => return Err(BAD),
+    };
+    let mut c = cursor(bytes, magic, if v2 { 28 } else { 24 })?;
     let method = match c.take(1)?[0] {
         1 => Method::Get,
         2 => Method::Head,
+        3 if v2 => Method::Post,
         _ => return Err(BAD),
     };
     if c.take(1)?[0] != 0 {
@@ -175,6 +198,15 @@ pub fn decode_request(bytes: &[u8]) -> Result<RequestOwned, i32> {
     }
     let count = usize::from(c.u16()?);
     let url_len = usize::try_from(c.u32()?).map_err(|_| BAD)?;
+    let body_len = if v2 {
+        let len = c.u32()?;
+        if len == 0 || len as usize > MAX_REQUEST_BODY_BYTES {
+            return Err(BAD);
+        }
+        len
+    } else {
+        0
+    };
     let timeouts = Timeouts {
         connect_ms: c.u32()?,
         tls_ms: c.u32()?,
@@ -187,6 +219,7 @@ pub fn decode_request(bytes: &[u8]) -> Result<RequestOwned, i32> {
         method,
         url,
         headers,
+        body_len,
         timeouts,
     })
 }
