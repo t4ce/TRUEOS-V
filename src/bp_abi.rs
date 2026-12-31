@@ -1957,6 +1957,7 @@ unsafe extern "C" {
         cols: u32,
         rows: u32,
     ) -> i32;
+    pub fn trueos_cabi_hull_mcp_list_v1(out_ptr: *mut u8, out_cap: usize) -> isize;
     pub fn trueos_cabi_shell3_window_v1(x: i32, y: i32, width: u32, height: u32) -> i64;
     pub fn trueos_cabi_blueprint_launch_script_v1(
         payload_ptr: *const u8,
