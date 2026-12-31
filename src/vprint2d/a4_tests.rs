@@ -1,4 +1,5 @@
 use super::*;
+use alloc::vec;
 
 fn pixel(page: &Page, x: u32, y: u32) -> [u8; 3] {
     page.rgb()[(y as usize * WIDTH as usize + x as usize) * 3..][..3]

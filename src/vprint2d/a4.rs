@@ -5,7 +5,9 @@
 
 extern crate alloc;
 use super::{Error, JobId};
-use alloc::{format, vec::Vec};
+#[cfg(test)]
+use alloc::format;
+use alloc::vec::Vec;
 
 pub const DPI: u32 = 300;
 pub const WIDTH: u32 = 2480;
@@ -308,13 +310,13 @@ fn encode_line(output: &mut Vec<u8>, rgb: &[u8]) {
 }
 
 /// Fixed 10-point monospaced text on A4 with 10 mm margins. Unicode scalars
-/// use the same native Microfont glyph service as Paper. Tabs advance to4 cells;
-/// long lines wrap; form feeds and overflow create another A4 page.
+/// rasterize directly from the shared Microfont geometry in this crate. Tabs
+/// advance to four cells; long lines wrap; form feeds and overflow create another A4 page.
 pub fn submit_text(text: &str) -> Result<JobId, Error> {
+    // Five millimetres at the document's fixed 300 dpi is 59 pixels high.
+    // Ten millimetres gives the corner-quad chooser the same physical scale.
     let document = render_text_with(text, |ch| {
-        let path = format!("vFile:microfont-grid/1/{:x}", ch as u32);
-        crate::vfs_async::block_on(crate::vfs_async::read_file(path.as_bytes()))
-            .map_err(|_| Error::Transport)
+        crate::vfont::grid_glyph(ch, 59, Some(118)).map_err(|_| Error::Transport)
     })?;
     document.submit()
 }

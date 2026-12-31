@@ -11,6 +11,8 @@ pub mod collections;
 pub mod content_identity;
 pub mod fmt;
 pub mod iter;
+/// The shared 6x11 glyph source and its line/quad geometry.
+pub use microfont_upstream as microfont;
 pub mod vled {
     #[derive(Copy, Clone, Debug, PartialEq, Eq)]
     pub struct Rgb8 {
@@ -53,6 +55,7 @@ pub mod vcabi;
 pub mod vclock;
 pub mod vdrag;
 pub mod vfetch;
+pub mod vfont;
 #[doc(hidden)]
 pub mod vfs;
 pub mod vfs_async;

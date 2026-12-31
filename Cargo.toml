@@ -6,6 +6,8 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 hashbrown = { version = "0.17", default-features = false, features = ["default-hasher", "serde"] }
+libm = { version = "0.2", default-features = false }
+microfont_upstream = { package = "microfont", path = "vendor/microfont", default-features = false, features = ["hex", "raster"] }
 o1ui5 = { path = "../TRUEOS/crates/o1ui5" }
 infer = { path = "vendor/infer", default-features = false }
 spin = "0.10"
