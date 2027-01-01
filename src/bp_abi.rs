@@ -1,7 +1,7 @@
 /// State of a kernel-owned asynchronous web image. Pixels never cross this ABI.
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
-pub struct TrueosUi4HullImageInfoV1 {
+pub struct TrueosUi4SurfImageInfoV1 {
     pub state: u32,
     /// Retained UI4 SpriteQuad source, valid only when state is READY.
     pub sprite_id: u32,
@@ -11,10 +11,10 @@ pub struct TrueosUi4HullImageInfoV1 {
     pub error: i32,
     pub reserved: u32,
 }
-pub const UI4_HULL_IMAGE_PENDING: u32 = 0;
-pub const UI4_HULL_IMAGE_READY: u32 = 1;
-pub const UI4_HULL_IMAGE_FAILED: u32 = 2;
-const _: () = assert!(core::mem::size_of::<TrueosUi4HullImageInfoV1>() == 32);
+pub const UI4_SURF_IMAGE_PENDING: u32 = 0;
+pub const UI4_SURF_IMAGE_READY: u32 = 1;
+pub const UI4_SURF_IMAGE_FAILED: u32 = 2;
+const _: () = assert!(core::mem::size_of::<TrueosUi4SurfImageInfoV1>() == 32);
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default)]
@@ -173,12 +173,12 @@ pub struct TrueosUi4Shell2FontScaleStep {
     pub cache_eligible: u32,
 }
 
-/// One Hull microfont run in physical frame pixels. `advance_px` is the whole
+/// One Surf microfont run in physical frame pixels. `advance_px` is the whole
 /// run's SVG textLength, or zero for the font's natural advance. RGBA is packed
 /// with `u32::from_le_bytes([r, g, b, a])`.
 #[repr(C)]
 #[derive(Copy, Clone, Debug)]
-pub struct TrueosUi4HullTextRunV1 {
+pub struct TrueosUi4SurfTextRunV1 {
     pub text: *const u8,
     pub text_len: usize,
     pub x: f32,
@@ -1020,7 +1020,7 @@ unsafe extern "C" {
         quad_count: usize,
     ) -> i32;
     /// Queue an owner/window scoped image; positive result is the request ticket.
-    pub fn trueos_cabi_ui4_hull_image_request_v1(
+    pub fn trueos_cabi_ui4_surf_image_request_v1(
         window_id: u32,
         url: *const u8,
         url_len: usize,
@@ -1032,17 +1032,17 @@ unsafe extern "C" {
         height: u32,
         generation: u64,
     ) -> i32;
-    pub fn trueos_cabi_ui4_hull_image_status_v1(
+    pub fn trueos_cabi_ui4_surf_image_status_v1(
         window_id: u32,
         ticket: u32,
-        out: *mut TrueosUi4HullImageInfoV1,
+        out: *mut TrueosUi4SurfImageInfoV1,
     ) -> i32;
-    pub fn trueos_cabi_ui4_hull_image_release_v1(window_id: u32, ticket: u32) -> i32;
-    pub fn trueos_cabi_ui4_hull_image_reset_v1(window_id: u32, generation: u64) -> i32;
+    pub fn trueos_cabi_ui4_surf_image_release_v1(window_id: u32, ticket: u32) -> i32;
+    pub fn trueos_cabi_ui4_surf_image_reset_v1(window_id: u32, generation: u64) -> i32;
 
-    pub fn trueos_cabi_ui4_hull_text_runs_v1(
+    pub fn trueos_cabi_ui4_surf_text_runs_v1(
         window_id: u32,
-        runs: *const TrueosUi4HullTextRunV1,
+        runs: *const TrueosUi4SurfTextRunV1,
         run_count: usize,
     ) -> i32;
     pub fn trueos_cabi_ui4_scene_skybox_upload_rgb565(
@@ -1957,7 +1957,7 @@ unsafe extern "C" {
         cols: u32,
         rows: u32,
     ) -> i32;
-    pub fn trueos_cabi_hull_mcp_list_v1(out_ptr: *mut u8, out_cap: usize) -> isize;
+    pub fn trueos_cabi_surf_mcp_list_v1(out_ptr: *mut u8, out_cap: usize) -> isize;
     pub fn trueos_cabi_shell3_window_v1(x: i32, y: i32, width: u32, height: u32) -> i64;
     pub fn trueos_cabi_blueprint_launch_script_v1(
         payload_ptr: *const u8,
